@@ -1,0 +1,33 @@
+name: CI
+
+# When to run: on every push to main and on every pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow may only read the code
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false # if one Node version fails, still show the others
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      # Actions are pinned to an exact commit, so nobody can swap the code behind a tag
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # install exactly what the lockfile says
+      - run: pnpm typecheck
+      - run: pnpm test
