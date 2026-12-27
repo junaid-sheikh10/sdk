@@ -51,7 +51,7 @@ export class ChatClient {
         body: JSON.stringify({ messages }),
       });
     } catch (error) {
-      throw new Error('Could not reach the chat service', { cause: error });
+      throw new Error('Could not reach the chat servicessssss', { cause: error });
     }
 
     // fetch does not throw for 4xx/5xx, so we have to check ourselves.
